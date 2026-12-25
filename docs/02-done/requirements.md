@@ -1,6 +1,7 @@
 # BranchChat — Product Requirements
 
-**Status:** MVP requirements plus synchronized discussions and releases 2.1 to 2.5 (revision 18)  
+**Status:** MVP requirements plus synchronized discussions and releases 2.1 to 2.5, and copying with a reference (
+revision 19)  
 **Technology:** Electron + TypeScript (see ADR-001)  
 **Target platform:** Windows 10 and Windows 11  
 **UI language:** Russian (default) and English (release 2.5)  
@@ -763,6 +764,19 @@ These requirements come from `requirements-next.md` (section 2.10); the numbers 
 - **NFR-205.** Interface texts are in `src/shared/i18n/ru.ts` and `en.ts`, never in code; code reads them with
   `texts()`. A type check and a unit test check that both files have the same keys and functions.
 
+### 5.18. Copying with a reference
+
+- **FR-331.** When the user copies a passage from one message, the application keeps the passage and its reference:
+  the display name of the author, the title of the discussion, and the local date and time of the message. The
+  reference does not contain an email address or a key.
+- **FR-332.** When the user pastes exactly that passage into the message field (in the main thread or in a branch), the
+  application adds the reference after the passage, for example `(Anna, Plan, 2026-12-25 10:05)`.
+- **FR-333.** All other text is pasted without a reference. A passage that includes text from more than one message
+  gets no reference.
+- **FR-334.** The application keeps only the last copied passage, only in the window where it was copied, and only
+  until that window closes. It does not add the reference to the system clipboard: other applications get the passage
+  only.
+
 ## 6. Non-functional requirements
 
 - **NFR-001.** The application must work offline for all discussion operations.
@@ -1017,6 +1031,10 @@ every message shows who has read it.
 
 The application is distributed as a single installer `.exe` that needs no administrator rights and no separate runtime.
 Windows file association allows users to open discussion files by double-clicking them in Explorer.
+
+## Changes in revision 19
+
+- Section 5.18: copying a passage with a reference (FR-331 to FR-334).
 
 ## Changes in revision 18
 

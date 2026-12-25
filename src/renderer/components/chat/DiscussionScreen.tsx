@@ -277,6 +277,7 @@ export function DiscussionScreen({
                         rows={rows}
                         localParticipantId={view.localParticipantId}
                         participants={view.knownParticipants}
+                        sourceTitle={view.discussion.title}
                         readSets={readSets}
                         onMarkRead={onMarkMessageRead}
                         images={images}

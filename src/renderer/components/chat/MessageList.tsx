@@ -7,6 +7,7 @@ import type { LoadingMessage } from '@shared/sync'
 import { texts } from '@shared/i18n'
 import { formatTimestamp } from '../../i18n/format'
 import { BranchBadge } from '../branches/BranchBadge'
+import { rememberMessageCopy } from './copyCitation'
 import { RichTextView, type Highlight, type ImageContext } from '../rich/RichTextView'
 import { MessageMark } from './MessageMark'
 import { AttachmentList, ReactionBar, type MessageExtrasContext } from './MessageExtras'
@@ -53,6 +54,8 @@ interface Props {
     highlightWords?: readonly string[]
     /** Reactions and files under the messages. */
     extras?: MessageExtrasContext
+    /** The title of the discussion: it is part of the reference added to a copied passage (FR-331). */
+    sourceTitle: string
 }
 
 const NO_WORDS: readonly string[] = []
@@ -111,6 +114,7 @@ export function MessageList({
     rows,
     localParticipantId,
     participants,
+    sourceTitle,
     readSets,
     onMarkRead,
     images,
@@ -271,7 +275,13 @@ export function MessageList({
     const buttonStyle = selection ? replyButtonPosition(selection.rect) : undefined
 
     return (
-        <div className="messages" data-testid="messages" ref={scroller} onScroll={onScroll}>
+        <div
+            className="messages"
+            data-testid="messages"
+            ref={scroller}
+            onScroll={onScroll}
+            onCopy={() => rememberMessageCopy(rows, sourceTitle)}
+        >
             {rows.length === 0 && <p className="empty">{texts().discussion.empty}</p>}
             <div className="rows" style={{ height: virtualizer.getTotalSize() }}>
                 {virtualizer.getVirtualItems().map((item) => {

@@ -12,10 +12,12 @@ import {
 } from '@shared/validation'
 import type { SmallLimit } from '@shared/types/ipc'
 import { DISCUSSION_EXTENSION } from '@shared/types/constants'
+import { withCitation } from '@shared/domain/citation'
 import { useApi } from '../../api'
 import { EditorToolbar } from '../editor/EditorToolbar'
 import { LinkDialog } from '../editor/LinkDialog'
 import { createExtensions } from '../editor/extensions'
+import { citationFor } from './copyCitation'
 import { EMPTY_DOC, isImageFile, jsonHasContent } from './composer/content'
 import { DraftFiles } from './composer/DraftFiles'
 import { SmallLimitsDialog } from './composer/SmallLimitsDialog'
@@ -99,10 +101,18 @@ export function Composer({
             },
             // Pasting a picture (a screenshot, an image copied from a browser): text wins when the clipboard has both,
             // as when copying cells from a spreadsheet (FR-130).
-            handlePaste: (_view, event) => {
+            handlePaste: (view, event) => {
                 const data = event.clipboardData
                 if (!data) return false
                 const all = Array.from(data.files)
+                // A passage copied from a message comes with its reference (FR-332, see copyCitation.ts).
+                const plain = data.getData('text/plain')
+                const citation = all.length === 0 ? citationFor(plain) : null
+                if (citation !== null) {
+                    event.preventDefault()
+                    view.dispatch(view.state.tr.insertText(withCitation(plain, citation)))
+                    return true
+                }
                 const files = all.filter(isImageFile)
                 const others = all.filter((f) => !isImageFile(f))
                 if (all.length === 0 || data.getData('text/plain').trim().length > 0) return false

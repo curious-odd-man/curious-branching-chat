@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Attachment, RichDoc } from '@shared/validation'
 import { ApiProvider } from '../../src/renderer/api'
+import { rememberCopy } from '../../src/renderer/components/chat/copyCitation'
 import { Composer } from '../../src/renderer/components/chat/Composer'
 import { fakeApi, installDomStubs, ok, renderWithApi } from './helpers/fakeApi'
 
@@ -172,5 +173,37 @@ describe('composer (code review TS-1)', () => {
         fireEvent.click(screen.getByTestId('send-anyway'))
         expect(onSend).toHaveBeenCalledTimes(1)
         expect(screen.queryByTestId('small-limits')).toBeNull()
+    })
+
+    it('a passage copied from a message comes with its reference (FR-332)', async () => {
+        open()
+        rememberCopy('Ship it', {
+            author: 'Anna',
+            discussion: 'Plan',
+            createdAt: new Date(2026, 11, 25, 10, 5).toISOString()
+        })
+        fireEvent.paste(screen.getByTestId('composer'), {
+            clipboardData: {
+                files: [],
+                getData: (type: string) => (type === 'text/plain' ? 'Ship it' : '')
+            }
+        })
+        await waitFor(() => expect(editorText()).toBe('Ship it (Anna, Plan, 2026-12-25 10:05)'))
+    })
+
+    it('text copied from another application is pasted without a reference', async () => {
+        open()
+        rememberCopy('Ship it', {
+            author: 'Anna',
+            discussion: 'Plan',
+            createdAt: new Date().toISOString()
+        })
+        fireEvent.paste(screen.getByTestId('composer'), {
+            clipboardData: {
+                files: [],
+                getData: (type: string) => (type === 'text/plain' ? 'Other text' : '')
+            }
+        })
+        await waitFor(() => expect(editorText()).toBe('Other text'))
     })
 })
